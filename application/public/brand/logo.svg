@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Aulora">
+  <path d="M54.83 35.42A24 24 0 0 1 9.17 35.42" fill="none" stroke="#223D4D" stroke-width="6" stroke-linecap="round"/>
+  <path d="M46.27 32.64A15 15 0 0 1 17.73 32.64" fill="none" stroke="#55C5F0" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="32" cy="26" r="8.5" fill="#FF7F2D"/>
+</svg>

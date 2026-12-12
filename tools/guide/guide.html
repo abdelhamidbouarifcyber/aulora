@@ -1,0 +1,591 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Aulora — Guide complet</title>
+<link rel="stylesheet" href="guide.css">
+</head>
+<body>
+
+<!-- ===================================================== COUVERTURE -->
+<section class="cover">
+  {{logo:mark}}
+  <h1>Guide complet<br>d'Aulora</h1>
+  <p class="sub">Installer, configurer, utiliser et mettre en ligne votre plateforme de quiz et de présentations — pas à pas, sans connaissances techniques.</p>
+  {{logo:big}}
+  <p class="meta">Version 1 — décembre 2026<br>Pour Windows 10 et 11</p>
+</section>
+
+<!-- ===================================================== SOMMAIRE -->
+<section class="toc">
+  <h2>Sommaire</h2>
+  <ol>
+    <li><span class="n">1</span><span class="t">Découvrir l'application</span><span class="pg">{{pg:1}}</span></li>
+    <li><span class="n">2</span><span class="t">Installer les outils</span><span class="pg">{{pg:2}}</span></li>
+    <li><span class="n">3</span><span class="t">Configurer Firebase</span><span class="pg">{{pg:3}}</span></li>
+    <li><span class="n">4</span><span class="t">Connecter Firebase à Aulora</span><span class="pg">{{pg:4}}</span></li>
+    <li><span class="n">5</span><span class="t">Créer le premier compte enseignant</span><span class="pg">{{pg:5}}</span></li>
+    <li><span class="n">6</span><span class="t">Lancer l'application</span><span class="pg">{{pg:6}}</span></li>
+    <li><span class="n">7</span><span class="t">Utiliser l'application comme enseignant</span><span class="pg">{{pg:7}}</span></li>
+    <li><span class="n">8</span><span class="t">Utiliser l'application comme étudiant</span><span class="pg">{{pg:8}}</span></li>
+    <li><span class="n">9</span><span class="t">Publier le projet sur GitHub</span><span class="pg">{{pg:9}}</span></li>
+    <li><span class="n">10</span><span class="t">Mettre le site en ligne avec Vercel</span><span class="pg">{{pg:10}}</span></li>
+    <li><span class="n">11</span><span class="t">Acheter et connecter un nom de domaine</span><span class="pg">{{pg:11}}</span></li>
+    <li><span class="n">12</span><span class="t">Résoudre les problèmes</span><span class="pg">{{pg:12}}</span></li>
+  </ol>
+  <div class="howto">
+    <b>Comment lire ce guide.</b> Suivez les chapitres dans l'ordre. Chaque étape est numérotée : faites-la, vérifiez le
+    résultat décrit, puis passez à la suivante. Les encadrés <b>bleus</b> donnent une astuce, les <b>jaunes</b> demandent
+    votre attention, les <b>rouges</b> signalent une action à ne jamais faire. Les noms de boutons et de menus sont en
+    <b>gras</b>. Ce que vous devez taper est écrit <code>comme ceci</code>.
+    <br><br>
+    <b>Vous voulez juste voir l'application ?</b> Faites les chapitres 2 et 6 puis lancez <code>npm run demo</code> :
+    le mode démonstration fonctionne sans Firebase.
+  </div>
+</section>
+
+<!-- ===================================================== CHAPITRE 1 -->
+<section class="chapter" id="ch1">
+  <span style="font-size:1px;color:#fff">@@CH1@@</span><div class="chapter-head"><span class="num">1</span><div><span class="label">CHAPITRE</span><h1>Découvrir l'application</h1></div></div>
+  <p class="lead">Aulora est un site web qui anime deux moments forts du cours : le <b>quiz</b> en direct et les <b>présentations</b> orales. L'enseignant pilote, les étudiants participent depuis leur téléphone.</p>
+
+  {{img:ordinateur-home|La page d'accueil d'Aulora. À droite, la case où les étudiants saisissent le code.|desktop}}
+
+  <h2>Le nom et le logo</h2>
+  <p><b>Aulora</b> vient du latin <i>aula</i> (la salle de classe) et <i>aurora</i> (l'aube) : la classe au moment où une idée apparaît. Le logo montre deux gradins d'amphithéâtre et un soleil orange qui se lève : l'étudiant qui prend la parole.</p>
+
+  <h2>Deux rôles</h2>
+  <table class="t">
+    <tr><th style="width:24%">Rôle</th><th>Ce qu'il fait</th><th style="width:30%">Comment il entre</th></tr>
+    <tr><td><b>Enseignant</b></td><td>Crée les sessions, écrit les questions, gère le temps, voit la classe en direct, attribue et valide les notes, exporte les résultats.</td><td>Compte personnel : e-mail + mot de passe.</td></tr>
+    <tr><td><b>Étudiant</b></td><td>Rejoint une session, répond au quiz, présente, évalue ses camarades si l'enseignant l'a prévu, consulte sa note publiée.</td><td>Aucun compte : un <b>code à 6 chiffres</b>, son prénom et son nom.</td></tr>
+  </table>
+
+  <h2>Les deux activités</h2>
+  <h3>Quiz</h3>
+  <ul>
+    <li>Questions <b>QCM</b> (2 à 6 réponses) ou <b>Vrai / Faux</b>, avec des points et un temps par question.</li>
+    <li>L'enseignant affiche les questions une par une ; un minuteur commun tourne sur tous les écrans.</li>
+    <li>Chaque étudiant répond <b>une seule fois</b> par question. Les bonnes réponses restent cachées jusqu'à ce que l'enseignant clique sur <b>Afficher la réponse</b>.</li>
+    <li>La note est calculée automatiquement, puis ramenée sur 10, 20 ou 100.</li>
+  </ul>
+  <h3>Présentation</h3>
+  <ul>
+    <li>Ordre de passage <b>manuel</b> (glisser-déposer) ou <b>aléatoire</b> (tirage au sort), visible avant de commencer.</li>
+    <li>Minuteur géant : temps de préparation, de présentation et de questions, avec pause et reprise.</li>
+    <li>Grille de critères définie par l'enseignant (ex. « Maîtrise du sujet », « Communication »).</li>
+    <li>Note de l'enseignant, note des camarades, ou les deux combinées (50/50 par défaut, 70/30, etc.). Personne ne s'évalue soi-même.</li>
+  </ul>
+
+  <h2>Comment tout cela fonctionne</h2>
+  <p>Aulora est un site <b>Next.js</b> (le site lui-même) relié à <b>Firebase</b>, un service de Google qui enregistre les comptes et les données en temps réel. Vous créerez votre propre projet Firebase (gratuit pour un usage en classe) : vos données restent dans <b>votre</b> projet. Le site sera ensuite publié sur <b>Vercel</b>, un hébergeur qui le rend accessible sur Internet.</p>
+  <div class="box tip"><b class="t">Ce que contient le dossier téléchargé</b>
+  <code>application</code> (le site), <code>firebase</code> (les règles de sécurité), <code>branding</code> (logo et icônes), <code>documentation</code> (ce guide et le rapport de tests). Le fichier <code>README.md</code> résume tout pour un développeur.</div>
+</section>
+
+<!-- ===================================================== CHAPITRE 2 -->
+<section class="chapter" id="ch2">
+  <span style="font-size:1px;color:#fff">@@CH2@@</span><div class="chapter-head"><span class="num">2</span><div><span class="label">CHAPITRE</span><h1>Installer les outils</h1></div></div>
+  <p class="lead">Trois logiciels gratuits suffisent. Installez-les une seule fois sur votre ordinateur Windows.</p>
+
+  <table class="t">
+    <tr><th style="width:22%">Outil</th><th>À quoi il sert</th><th style="width:38%">Lien officiel</th></tr>
+    <tr><td><b>Node.js</b></td><td>Fait fonctionner le site sur votre ordinateur et installe ses composants.</td><td><a href="https://nodejs.org/fr/download">https://nodejs.org/fr/download</a></td></tr>
+    <tr><td><b>Visual Studio Code</b></td><td>Éditeur pour ouvrir le projet, modifier un fichier et taper des commandes.</td><td><a href="https://code.visualstudio.com/">https://code.visualstudio.com/</a></td></tr>
+    <tr><td><b>Git</b></td><td>Enregistre les versions du projet et l'envoie sur GitHub (chapitre 9).</td><td><a href="https://git-scm.com/downloads/win">https://git-scm.com/downloads/win</a></td></tr>
+  </table>
+
+  <h2>Installer Node.js</h2>
+  <ol class="steps">
+    <li>Ouvrez <a href="https://nodejs.org/fr/download">nodejs.org/fr/download</a> et téléchargez l'installateur Windows de la version marquée <b>LTS</b> (version stable recommandée).</li>
+    <li>Lancez le fichier <code>.msi</code> téléchargé, puis cliquez sur <b>Next</b> à chaque écran en gardant les options proposées, et enfin sur <b>Install</b>.</li>
+    <li>Quand l'installation est finie, cliquez sur <b>Finish</b>.</li>
+  </ol>
+
+  <h2>Installer Visual Studio Code</h2>
+  <ol class="steps">
+    <li>Téléchargez la version <b>Windows</b> sur <a href="https://code.visualstudio.com/">code.visualstudio.com</a>.</li>
+    <li>Lancez l'installateur. Cochez <b>Ajouter « Ouvrir avec Code » au menu contextuel</b> (pratique pour la suite), puis installez.</li>
+    <li>Facultatif : pour avoir VS Code en français, ouvrez-le, cliquez sur l'icône des extensions (carrés à gauche), cherchez <b>French Language Pack</b> et installez-le.</li>
+  </ol>
+
+  <h2>Installer Git</h2>
+  <ol class="steps">
+    <li>Téléchargez <b>Git for Windows</b> sur <a href="https://git-scm.com/downloads/win">git-scm.com/downloads/win</a>.</li>
+    <li>Lancez l'installateur et gardez toutes les options par défaut (cliquez sur <b>Next</b> jusqu'à <b>Install</b>).</li>
+  </ol>
+
+  <h2>Vérifier les installations</h2>
+  <p>Ouvrez le menu Démarrer, tapez <b>PowerShell</b> et ouvrez <b>Windows PowerShell</b>. Tapez chaque commande puis appuyez sur <span class="kbd">Entrée</span> :</p>
+  <div class="term"><div class="bar"><i></i><i></i><i></i>&nbsp; Windows PowerShell</div><pre><span class="cmd">node -v</span>
+<span class="out">v24.x.x          ← un numéro de version s'affiche : c'est bon</span>
+<span class="cmd">npm -v</span>
+<span class="out">11.x.x</span>
+<span class="cmd">git --version</span>
+<span class="out">git version 2.x.x.windows.1</span></pre></div>
+  <div class="box warn"><b class="t">« node n'est pas reconnu… »</b>Fermez PowerShell, rouvrez-le (il doit redécouvrir les programmes installés). Si le message persiste, redémarrez l'ordinateur.</div>
+
+  <h2>Ouvrir le projet</h2>
+  <ol class="steps">
+    <li>Faites un clic droit sur le fichier ZIP téléchargé, puis <b>Extraire tout…</b>. Choisissez par exemple le dossier <code>Documents</code>. Vous obtenez <code>Documents\Aulora</code>.</li>
+    <li>Ouvrez VS Code, puis <b>Fichier &gt; Ouvrir le dossier…</b> et sélectionnez le dossier <code>Aulora</code>. Si VS Code demande « Faites-vous confiance aux auteurs ? », répondez <b>Oui</b>.</li>
+    <li>Ouvrez le terminal intégré : menu <b>Terminal &gt; Nouveau terminal</b> (ou <span class="kbd">Ctrl</span> + <span class="kbd">ù</span>). Un panneau s'ouvre en bas : c'est là que vous taperez les commandes du guide.</li>
+  </ol>
+  <div class="tree">Aulora
+├── application        ← le site (vous y taperez « npm install »)
+│   ├── .env.example   ← modèle de configuration
+│   └── …
+├── firebase           ← règles de sécurité
+├── branding           ← logo, icônes
+├── documentation      ← ce guide
+├── firebase.json
+└── README.md</div>
+  <div class="box tip"><b class="t">Ne copiez jamais le dossier node_modules</b>Il n'est pas fourni : la commande <code>npm install</code> le crée sur chaque ordinateur.</div>
+</section>
+
+<!-- ===================================================== CHAPITRE 3 -->
+<section class="chapter" id="ch3">
+  <span style="font-size:1px;color:#fff">@@CH3@@</span><div class="chapter-head"><span class="num">3</span><div><span class="label">CHAPITRE</span><h1>Configurer Firebase</h1></div></div>
+  <p class="lead">Firebase enregistre les comptes enseignants, les sessions et les réponses. Vous allez créer votre projet, activer deux méthodes de connexion, créer la base de données et installer les règles de sécurité.</p>
+  <div class="box tip"><b class="t">Coût</b>Le forfait gratuit <b>Spark</b> de Firebase suffit pour Aulora : aucune carte bancaire n'est demandée. Aulora n'utilise pas de Cloud Functions.</div>
+
+  <h2>Créer le projet</h2>
+  <ol class="steps">
+    <li>Ouvrez <a href="https://console.firebase.google.com">console.firebase.google.com</a> et connectez-vous avec un compte Google (créez-en un si besoin).</li>
+    <li>Cliquez sur <b>Créer un projet</b> (ou <b>Ajouter un projet</b>).</li>
+    <li>Nom du projet : par exemple <code>aulora-ecole</code>. Acceptez les conditions et cliquez sur <b>Continuer</b>.</li>
+    <li>Google Analytics n'est pas nécessaire : vous pouvez le désactiver. Cliquez sur <b>Créer le projet</b>, attendez, puis <b>Continuer</b>.</li>
+  </ol>
+
+  <h2>Enregistrer l'application web</h2>
+  <ol class="steps">
+    <li>Sur la page d'accueil du projet, cliquez sur l'icône <b>Web</b> (le symbole <code>&lt;/&gt;</code>).</li>
+    <li>Surnom de l'application : <code>Aulora</code>. Ne cochez pas « Firebase Hosting » (le site sera publié sur Vercel). Cliquez sur <b>Enregistrer l'application</b>.</li>
+    <li>Firebase affiche un bloc de code contenant <code>const firebaseConfig = { apiKey: "…", … }</code>. <b>Laissez cette page ouverte</b> : vous copierez ces valeurs au chapitre 4. Vous la retrouverez plus tard dans <b>Paramètres du projet (roue dentée) &gt; Général &gt; Vos applications</b>.</li>
+  </ol>
+  <div class="mock"><div class="top"><i></i><i></i><i></i> Console Firebase — Paramètres du projet &gt; Vos applications</div><div class="body">
+    <div class="field"><span>apiKey</span><b>AIzaSy…</b></div>
+    <div class="field"><span>authDomain</span><b>aulora-ecole.firebaseapp.com</b></div>
+    <div class="field"><span>projectId</span><b>aulora-ecole</b></div>
+    <div class="field"><span>storageBucket</span><b>aulora-ecole.firebasestorage.app</b></div>
+    <div class="field"><span>messagingSenderId</span><b>123456789012</b></div>
+    <div class="field"><span>appId</span><b>1:123456789012:web:abc123…</b></div>
+  </div></div>
+  <p class="note" style="font-size:8pt;color:#56656f;text-align:right">Illustration simplifiée — vos valeurs seront différentes.</p>
+
+  <h2>Activer l'authentification</h2>
+  <ol class="steps">
+    <li>Dans le menu de gauche : <b>Créer &gt; Authentication</b> (ou <b>Build &gt; Authentication</b>), puis <b>Commencer</b>.</li>
+    <li>Onglet <b>Méthode de connexion</b> (<i>Sign-in method</i>) : cliquez sur <b>Adresse e-mail/Mot de passe</b>, activez le premier interrupteur, puis <b>Enregistrer</b>. <i>C'est la connexion des enseignants.</i></li>
+    <li>Toujours dans <b>Méthode de connexion</b> : <b>Ajouter un fournisseur</b> &gt; <b>Anonyme</b>, activez-le, puis <b>Enregistrer</b>. <i>C'est l'identité invité des étudiants (aucune donnée personnelle demandée par Firebase).</i></li>
+  </ol>
+  <div class="box warn"><b class="t">Ne sautez pas l'étape « Anonyme »</b>Sans elle, les étudiants verront le message « La connexion invité n'est pas activée dans Firebase ».</div>
+
+  <h2>Créer la base de données Firestore</h2>
+  <ol class="steps">
+    <li>Menu de gauche : <b>Créer &gt; Firestore Database</b>, puis <b>Créer une base de données</b>.</li>
+    <li>Si une <b>édition</b> vous est proposée, choisissez l'édition <b>Standard</b>.</li>
+    <li>Emplacement : choisissez une région proche de vos élèves, par exemple <code>europe-west1 (Belgique)</code> ou <code>europe-west9 (Paris)</code>. <b>Ce choix est définitif.</b></li>
+    <li>Choisissez <b>Démarrer en mode production</b>, puis <b>Créer</b>.</li>
+  </ol>
+
+  <h2>Installer les règles de sécurité</h2>
+  <p>Les règles empêchent par exemple un étudiant de lire les bonnes réponses ou de modifier une note. Deux méthodes : la <b>A</b> (copier-coller) est la plus simple ; la <b>B</b> installe aussi les index automatiquement.</p>
+  <h3>Méthode A — dans la console (recommandée pour débuter)</h3>
+  <ol class="steps">
+    <li>Dans VS Code, ouvrez <code>firebase/firestore.rules</code>, sélectionnez tout (<span class="kbd">Ctrl</span> + <span class="kbd">A</span>) et copiez (<span class="kbd">Ctrl</span> + <span class="kbd">C</span>).</li>
+    <li>Dans la console : <b>Firestore Database &gt; Règles</b>. Effacez le texte existant, collez (<span class="kbd">Ctrl</span> + <span class="kbd">V</span>) puis cliquez sur <b>Publier</b>.</li>
+    <li>Les <b>index</b> seront créés au premier besoin : si l'application affiche « index Firestore manquant », ouvrez la console du navigateur (<span class="kbd">F12</span>), cliquez sur le lien commençant par <code>https://console.firebase.google.com/…/indexes</code> puis sur <b>Créer l'index</b>. Attendez quelques minutes (voir chapitre 12).</li>
+  </ol>
+  <h3>Méthode B — avec l'outil Firebase (règles + index en une commande)</h3>
+  <p>Dans le terminal de VS Code, depuis le dossier <code>Aulora</code> :</p>
+  <div class="term"><div class="bar"><i></i><i></i><i></i>&nbsp; Terminal — Aulora</div><pre><span class="cmd">npm install -g firebase-tools</span>
+<span class="cmd">firebase login</span>
+<span class="out">(une page Google s'ouvre : autorisez l'accès)</span>
+<span class="cmd">firebase use --add</span>
+<span class="out">? Which project do you want to add?  <span class="hl">aulora-ecole</span>
+? What alias do you want to use for this project?  <span class="hl">default</span></span>
+<span class="cmd">firebase deploy --only firestore</span>
+<span class="ok">✔  Deploy complete!</span></pre></div>
+  <div class="box warn"><b class="t">« l'exécution de scripts est désactivée sur ce système »</b>Tapez une fois <code>Set-ExecutionPolicy -Scope CurrentUser RemoteSigned</code>, répondez <b>O</b> (Oui), puis relancez la commande.</div>
+</section>
+
+<!-- ===================================================== CHAPITRE 4 -->
+<section class="chapter" id="ch4">
+  <span style="font-size:1px;color:#fff">@@CH4@@</span><div class="chapter-head"><span class="num">4</span><div><span class="label">CHAPITRE</span><h1>Connecter Firebase à Aulora</h1></div></div>
+  <p class="lead">Aulora lit la configuration de votre projet dans un petit fichier nommé <code>.env.local</code>. Vous allez le créer à partir du modèle fourni.</p>
+
+  <ol class="steps">
+    <li>Dans VS Code, dans l'explorateur de gauche, ouvrez le dossier <code>application</code>.</li>
+    <li>Faites un clic droit sur <code>.env.example</code> &gt; <b>Copier</b>, puis clic droit sur le dossier <code>application</code> &gt; <b>Coller</b>. Une copie <code>.env copy.example</code> apparaît.</li>
+    <li>Clic droit sur la copie &gt; <b>Renommer</b> et tapez exactement <code>.env.local</code> (avec le point au début, sans <code>.txt</code> à la fin).</li>
+    <li>Ouvrez <code>.env.local</code> et remplacez chaque valeur après le signe <code>=</code> par celle de la console Firebase (chapitre 3) :</li>
+  </ol>
+  <div class="term"><div class="bar"><i></i><i></i><i></i>&nbsp; application/.env.local</div><pre><span class="out">NEXT_PUBLIC_FIREBASE_API_KEY=</span><span class="hl">AIzaSy…votre-apiKey</span>
+<span class="out">NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=</span><span class="hl">aulora-ecole.firebaseapp.com</span>
+<span class="out">NEXT_PUBLIC_FIREBASE_PROJECT_ID=</span><span class="hl">aulora-ecole</span>
+<span class="out">NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=</span><span class="hl">aulora-ecole.firebasestorage.app</span>
+<span class="out">NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=</span><span class="hl">123456789012</span>
+<span class="out">NEXT_PUBLIC_FIREBASE_APP_ID=</span><span class="hl">1:123456789012:web:abc123…</span>
+<span class="out">NEXT_PUBLIC_AULORA_BACKEND=</span></pre></div>
+  <ol class="steps" start="5" style="counter-reset: s 4">
+    <li>Pas de guillemets, pas d'espace autour du <code>=</code>. Laissez <code>NEXT_PUBLIC_AULORA_BACKEND</code> vide.</li>
+    <li>Enregistrez avec <span class="kbd">Ctrl</span> + <span class="kbd">S</span>.</li>
+  </ol>
+  <p>Méthode alternative en une commande (terminal, dans le dossier <code>application</code>) :</p>
+  <div class="term"><div class="bar"><i></i><i></i><i></i>&nbsp; Terminal — application</div><pre><span class="cmd">copy .env.example .env.local</span></pre></div>
+
+  <div class="box tip"><b class="t">Ces valeurs sont-elles secrètes ?</b>Non : elles identifient votre projet et sont visibles dans le navigateur, comme pour tout site Firebase. La sécurité est assurée par la connexion et par les règles du chapitre 3. Le fichier <code>.env.local</code> n'est pourtant jamais envoyé sur GitHub (il est listé dans <code>.gitignore</code>) : vous saisirez les mêmes valeurs dans Vercel au chapitre 10.</div>
+  <div class="box danger"><b class="t">À ne jamais faire</b>Ne mettez jamais dans le projet un fichier de « compte de service » Firebase (JSON contenant <code>private_key</code>). Aulora n'en a pas besoin.</div>
+
+  <p>Si vous lancez l'application sans ce fichier, Aulora affiche cet écran :</p>
+  {{img:ordinateur-setup|Écran affiché quand Firebase n'est pas configuré. Le bouton « Essayer en mode démo » permet de découvrir l'application sans Firebase.|half}}
+</section>
+
+<!-- ===================================================== CHAPITRE 5 -->
+<section class="chapter" id="ch5">
+  <span style="font-size:1px;color:#fff">@@CH5@@</span><div class="chapter-head"><span class="num">5</span><div><span class="label">CHAPITRE</span><h1>Créer le premier compte enseignant</h1></div></div>
+  <p class="lead">Par sécurité, personne ne peut se déclarer enseignant tout seul. Vous créez le compte dans Aulora, puis vous l'activez une fois dans la console Firebase. Aucun mot de passe n'est écrit dans le code.</p>
+
+  <ol class="steps">
+    <li>Lancez l'application (chapitre 6) et ouvrez <code>http://localhost:3000/connexion</code>.</li>
+    <li>Cliquez sur l'onglet <b>Créer un compte</b>. Saisissez votre nom affiché (ex. « Mme Benali »), votre e-mail et un mot de passe d'au moins 8 caractères, deux fois. Cliquez sur <b>Créer mon compte</b>.</li>
+    <li>Aulora affiche <b>« Votre compte attend son activation »</b> avec un <b>identifiant (UID)</b>. Cliquez sur <b>Copier</b>.</li>
+    <li>Dans la console Firebase : <b>Firestore Database &gt; Données</b>, puis <b>+ Commencer une collection</b>.</li>
+    <li>ID de la collection : <code>teachers</code>. Cliquez sur <b>Suivant</b>.</li>
+    <li>ID du document : collez l'UID copié (ne cliquez pas sur « ID automatique »).</li>
+    <li>Ajoutez un champ : nom <code>active</code>, type <b>boolean</b>, valeur <b>true</b>. Vous pouvez ajouter <code>displayName</code> (type string) avec votre nom. Cliquez sur <b>Enregistrer</b>.</li>
+    <li>Revenez sur Aulora : la page s'ouvre toute seule sur votre tableau de bord.</li>
+  </ol>
+  <div class="mock"><div class="top"><i></i><i></i><i></i> Console Firebase — Firestore — Commencer une collection</div><div class="body">
+    <div class="field"><span>ID de la collection</span><b>teachers</b></div>
+    <div class="field"><span>ID du document</span><b>Xk3fP9…l’UID copié dans Aulora</b></div>
+    <div class="field"><span>Champ / Type / Valeur</span><b>active &nbsp;·&nbsp; boolean &nbsp;·&nbsp; true</b></div>
+    <div class="field"><span>Champ / Type / Valeur</span><b>displayName &nbsp;·&nbsp; string &nbsp;·&nbsp; Mme Benali</b></div>
+    <div style="text-align:right"><span class="btnm b">Enregistrer</span></div>
+  </div></div>
+  <p class="note" style="font-size:8pt;color:#56656f;text-align:right">Illustration simplifiée de la fenêtre Firestore.</p>
+
+  <h2>Ajouter un autre enseignant</h2>
+  <p>Même procédure : le collègue crée son compte sur <code>/connexion</code>, vous transmet l'UID affiché, et vous ajoutez un document dans <code>teachers</code>. Pour retirer l'accès, mettez <code>active</code> à <b>false</b> (ou supprimez le document).</p>
+  <div class="box tip"><b class="t">Mot de passe oublié</b>Sur la page de connexion, saisissez l'e-mail puis cliquez sur <b>Mot de passe oublié ?</b> : Firebase envoie un lien de réinitialisation.</div>
+  <div class="box warn"><b class="t">Pourquoi cette étape manuelle ?</b>Sans elle, n'importe qui pourrait créer un compte et accéder à l'espace enseignant. Avec elle, seul le propriétaire du projet Firebase décide qui enseigne.</div>
+</section>
+
+<!-- ===================================================== CHAPITRE 6 -->
+<section class="chapter" id="ch6">
+  <span style="font-size:1px;color:#fff">@@CH6@@</span><div class="chapter-head"><span class="num">6</span><div><span class="label">CHAPITRE</span><h1>Lancer l'application</h1></div></div>
+  <p class="lead">Deux commandes : la première installe les composants (une seule fois), la seconde démarre le site sur votre ordinateur.</p>
+
+  <h2>Où taper les commandes</h2>
+  <p>Dans le terminal de VS Code (<b>Terminal &gt; Nouveau terminal</b>). Le terminal s'ouvre dans le dossier <code>Aulora</code> : entrez d'abord dans <code>application</code>.</p>
+  <div class="term"><div class="bar"><i></i><i></i><i></i>&nbsp; Terminal — Aulora</div><pre><span class="cmd">cd application</span>
+<span class="cmd">npm install</span>
+<span class="out">added 600 packages, and audited 601 packages in 1m
+found 0 vulnerabilities</span>
+<span class="cmd">npm run dev</span>
+<span class="out">▲ Next.js 16.5.1 (Turbopack)
+- Local:         <span class="hl">http://localhost:3000</span>
+- Network:       http://192.168.1.20:3000
+</span><span class="ok">✓ Ready in 400ms</span></pre></div>
+
+  <h2>Ce que signifient ces messages</h2>
+  <ul>
+    <li><code>npm install</code> télécharge les composants dans un dossier <code>node_modules</code> (plusieurs minutes la première fois). Les mots « warn » ou « deprecated » sont normaux. Le nombre de « packages » peut différer.</li>
+    <li><code>npm run dev</code> démarre le site. <b>Local</b> est l'adresse sur votre ordinateur. <b>Network</b> est l'adresse pour un téléphone connecté au <b>même Wi-Fi</b> (pratique pour tester la vue étudiant).</li>
+    <li><b>Ready</b> : le site est prêt. Laissez ce terminal ouvert tant que vous utilisez le site.</li>
+  </ul>
+
+  <h2>Ouvrir le site</h2>
+  <ol class="steps">
+    <li>Maintenez <span class="kbd">Ctrl</span> et cliquez sur <code>http://localhost:3000</code> dans le terminal, ou tapez cette adresse dans Chrome, Edge ou Firefox.</li>
+    <li>La page d'accueil d'Aulora s'affiche. La première ouverture d'une page peut prendre quelques secondes (compilation).</li>
+    <li>Pour arrêter le site : cliquez dans le terminal et appuyez sur <span class="kbd">Ctrl</span> + <span class="kbd">C</span>.</li>
+  </ol>
+
+  <h2>Le mode démonstration</h2>
+  <p>Pour essayer Aulora <b>sans Firebase</b> : <code>npm run demo</code>. Le compte enseignant est activé tout de suite et les données restent dans le navigateur. Utile pour une présentation ; <b>ne l'utilisez pas avec une vraie classe</b>.</p>
+
+  <h2>Vérifier que tout est en ordre (facultatif)</h2>
+  <div class="term"><div class="bar"><i></i><i></i><i></i>&nbsp; Terminal — application</div><pre><span class="cmd">npm run check</span>
+<span class="out">… Tests  68 passed (68)
+</span><span class="ok">✓ Compiled successfully</span></pre></div>
+  <p>Cette commande vérifie le code, lance les tests et prépare la version de production. Le rapport complet est dans <code>documentation/Testing-Report.md</code>.</p>
+</section>
+
+<!-- ===================================================== CHAPITRE 7 -->
+<section class="chapter" id="ch7">
+  <span style="font-size:1px;color:#fff">@@CH7@@</span><div class="chapter-head"><span class="num">7</span><div><span class="label">CHAPITRE</span><h1>Utiliser l'application comme enseignant</h1></div></div>
+  <p class="lead">Connexion, tableau de bord, création d'une session, déroulement d'un quiz et de présentations, notes et exports.</p>
+
+  <h2>Se connecter</h2>
+  <p>Ouvrez <b>Espace enseignant</b> en haut de la page d'accueil, saisissez votre e-mail et votre mot de passe, puis <b>Se connecter</b>.</p>
+  {{img:ordinateur-login|La page de connexion enseignant.|half}}
+
+  <h2>Le tableau de bord</h2>
+  <p>Il présente vos chiffres réels : nombre de sessions, de participants, de quiz et de présentations terminés, vos sessions récentes, les dernières arrivées d'étudiants et la moyenne de classe des sessions publiées. Sans données, des messages vous invitent à créer une session. Le menu donne accès à <b>Tableau de bord</b>, <b>Mes sessions</b>, <b>Créer une session</b>, <b>Résultats</b> et <b>Paramètres</b> (sur téléphone : barre en bas de l'écran).</p>
+  {{img:ordinateur-dashboard|Le tableau de bord après une première session.|desktop}}
+
+  <h2>Créer une session (assistant en 5 étapes)</h2>
+  <ol class="steps">
+    <li><b>Activité</b> : choisissez la carte <b>Quiz</b> ou <b>Présentation</b>.</li>
+    <li><b>Paramètres</b> : titre (obligatoire), description, classe, date, durée prévue. Pour un quiz : afficher ou non la correction aux étudiants. Pour des présentations : temps par étudiant, préparation, questions-réponses, et <b>ordre de passage</b> (manuel ou aléatoire).</li>
+    <li><b>Notation</b> : échelle (sur 10, 20 ou 100). Pour des présentations : <b>Enseignant</b>, <b>Étudiants</b> ou <b>Combinée</b> (50/50 par défaut ; boutons 60/40, 70/30, 80/20 ou saisie libre — le total doit faire 100 %) et la grille de critères (ajouter, renommer, changer les points, supprimer).</li>
+    <li><b>Récapitulatif</b> : tout est relu ; <b>Modifier</b> ramène à l'étape concernée.</li>
+    <li><b>Code</b> : cliquez sur <b>Créer la session</b>. Le code à 6 chiffres s'affiche avec <b>Copier le code</b> et <b>Partager le lien</b>.</li>
+  </ol>
+  <div class="pair">
+    {{img:ordinateur-wizard-3-presentation|Étape 3 : notation combinée 70/30 et critères.|}}
+  </div>
+  {{img:ordinateur-wizard-5-quiz|Étape 5 : le code à afficher au tableau.|desktop}}
+  <div class="box tip"><b class="t">Partager le code</b>Affichez-le au tableau ou envoyez le lien <code>…/rejoindre?code=123456</code> : le code est alors déjà rempli pour l'étudiant.</div>
+
+  <h2>Préparer un quiz</h2>
+  <ol class="steps">
+    <li>Onglet <b>Questions</b> : <b>Question QCM</b> ou <b>Vrai / Faux</b>.</li>
+    <li>Écrivez l'intitulé et les réponses, cliquez sur la case de la <b>bonne réponse</b> (elle devient verte), réglez les <b>points</b> et le <b>temps</b>, ajoutez une explication si vous voulez, puis <b>Ajouter la question</b>.</li>
+    <li>Réordonnez en faisant glisser la poignée à gauche (ou avec les flèches <b>Monter</b> / <b>Descendre</b>). Les icônes crayon, corbeille et œil servent à <b>modifier</b>, <b>supprimer</b> et afficher l'<b>aperçu</b> côté étudiant.</li>
+  </ol>
+  {{img:ordinateur-question-editor|Fenêtre d'édition d'une question QCM.|half}}
+
+  <h2>Animer le quiz en direct</h2>
+  <ol class="steps">
+    <li>Onglet <b>Salle et direct</b> : l'anneau montre la classe. Chaque point est un étudiant : <b>gris</b> connecté, <b>bleu ciel</b> prêt, <b>orange</b> a répondu.</li>
+    <li><b>Lancer le quiz</b> : la première question apparaît chez tous les étudiants, avec le minuteur.</li>
+    <li>Vous voyez en direct le nombre de réponses. <b>Pause</b> fige le minuteur et bloque les réponses ; <b>Reprendre</b> repart.</li>
+    <li><b>Afficher la réponse</b> clôt la question (plus aucune réponse acceptée) et montre la correction si vous l'avez activée.</li>
+    <li><b>Question suivante</b>, puis à la fin <b>Terminer le quiz</b>. <b>Plein écran</b> sert à projeter.</li>
+  </ol>
+  {{img:ordinateur-quiz-live|Le quiz en direct côté enseignant : question, répartition des réponses, minuteur, commandes.|desktop}}
+
+  <h2>Organiser des présentations</h2>
+  <ol class="steps">
+    <li>Onglet <b>Salle et direct</b> : les étudiants arrivent dans la liste <b>Ordre de passage</b>.</li>
+    <li><b>Manuel</b> : faites glisser les noms (ou utilisez les flèches). <b>Aléatoire</b> : <b>Tirer au sort</b> (vous pouvez relancer). Puis <b>Valider l'ordre</b> : les étudiants le voient.</li>
+    <li><b>Commencer</b> : le nom du présentateur et le grand minuteur s'affichent. Selon vos réglages : préparation → présentation → questions.</li>
+    <li>Pendant ou après chaque passage, notez dans <b>Votre évaluation</b> (un bouton par point), puis <b>Enregistrer ma note</b>. Vous pouvez corriger plus tard en choisissant l'étudiant dans la liste.</li>
+    <li><b>Étudiant suivant</b> jusqu'au dernier, puis <b>Terminer la session</b>.</li>
+  </ol>
+  {{img:ordinateur-presentation-stage|La scène : présentateur, minuteur géant, file de passage et grille d'évaluation.|desktop}}
+
+  <h2>Valider les notes, publier, exporter</h2>
+  <ol class="steps">
+    <li>Onglet <b>Résultats</b> : moyenne, répartition et tableau par étudiant. Pour la notation combinée, vous voyez la note enseignant, la note des camarades, la pondération et la note finale.</li>
+    <li>Pour ajuster une note, modifiez la colonne <b>Note finale</b> (elle est marquée « ajustée »).</li>
+    <li><b>Valider et publier</b> : chaque étudiant voit <b>uniquement sa</b> note. Vous pouvez republier après une correction.</li>
+    <li><b>CSV</b> ouvre le tableau dans Excel ; <b>PDF</b> produit un document au nom d'Aulora avec le titre, la date et les résultats.</li>
+  </ol>
+  {{img:ordinateur-presentation-results|Résultats d'une session de présentations en notation combinée 70/30.|desktop}}
+  <p>La page <b>Résultats</b> du menu regroupe toutes les sessions terminées ; <b>Paramètres</b> permet de modifier votre nom, votre établissement et le thème <b>clair / sombre / système</b>.</p>
+</section>
+
+<!-- ===================================================== CHAPITRE 8 -->
+<section class="chapter" id="ch8">
+  <span style="font-size:1px;color:#fff">@@CH8@@</span><div class="chapter-head"><span class="num">8</span><div><span class="label">CHAPITRE</span><h1>Utiliser l'application comme étudiant</h1></div></div>
+  <p class="lead">Un téléphone, une tablette ou un ordinateur avec un navigateur suffit. Rien à installer, aucun compte à créer.</p>
+
+  <h2>Rejoindre une session</h2>
+  <ol class="steps">
+    <li>Ouvrez l'adresse du site (donnée par l'enseignant) et saisissez le <b>code à 6 chiffres</b> dans les cases.</li>
+    <li>Vérifiez le titre de la session affiché, puis indiquez votre <b>prénom</b> et votre <b>nom</b>.</li>
+    <li>Cliquez sur <b>Entrer dans la salle</b>, puis sur <b>Je suis prêt</b>. Gardez la page ouverte.</li>
+  </ol>
+  <div class="pair">
+    {{img:mobile-student-join-sara|Saisie du nom après le code.|phone}}
+    {{img:mobile-student-waiting|La salle d'attente.|phone}}
+  </div>
+
+  <h2>Répondre au quiz</h2>
+  <ol class="steps">
+    <li>La question apparaît toute seule avec le temps restant et la progression (ex. « Question 1 / 8 »).</li>
+    <li>Touchez une réponse, puis <b>Valider ma réponse</b>. <b>Une seule réponse est acceptée</b> : vérifiez avant de valider.</li>
+    <li>Quand l'enseignant affiche la correction, la bonne réponse apparaît en vert.</li>
+  </ol>
+  <div class="pair">
+    {{img:mobile-student-question|Une question en cours.|phone}}
+    {{img:mobile-student-correct|La correction.|phone}}
+  </div>
+
+  <h2>Pendant les présentations</h2>
+  <ul>
+    <li>Vous voyez qui présente, le minuteur et votre position dans l'ordre de passage. Quand c'est votre tour : <b>« C'est à vous ! »</b>.</li>
+    <li>Si l'enseignant a prévu une note des camarades, une grille apparaît pour la personne qui présente : notez chaque critère puis <b>Envoyer mon évaluation</b>. Une évaluation par camarade, non modifiable, et jamais pour soi-même.</li>
+  </ul>
+  <div class="pair">
+    {{img:mobile-student-evaluation|Évaluer un camarade.|phone}}
+    {{img:mobile-student-grade|La note publiée par l'enseignant.|phone}}
+  </div>
+
+  <h2>Voir sa note</h2>
+  <p>Après la session, restez sur la page : votre note s'affiche dès que l'enseignant la publie.</p>
+  <div class="box tip"><b class="t">Si la page se recharge</b>Pas d'inquiétude : dans le même onglet, vous retrouvez votre place et vos réponses. Si vous fermez l'onglet, rejoignez à nouveau avec le code et prévenez l'enseignant (il pourra retirer l'ancien nom).</div>
+</section>
+
+<!-- ===================================================== CHAPITRE 9 -->
+<section class="chapter" id="ch9">
+  <span style="font-size:1px;color:#fff">@@CH9@@</span><div class="chapter-head"><span class="num">9</span><div><span class="label">CHAPITRE</span><h1>Publier le projet sur GitHub</h1></div></div>
+  <p class="lead">GitHub garde une copie en ligne de votre projet et permet à Vercel de publier le site automatiquement à chaque mise à jour.</p>
+
+  <h2>Créer un compte et un dépôt privé</h2>
+  <ol class="steps">
+    <li>Créez un compte gratuit sur <a href="https://github.com/signup">github.com/signup</a> et confirmez votre e-mail.</li>
+    <li>En haut à droite, <b>+</b> &gt; <b>New repository</b>.</li>
+    <li>Repository name : <code>aulora</code>. Cochez <b>Private</b>. <b>Ne cochez pas</b> « Add a README », « .gitignore » ni « license » (le projet les contient déjà). Cliquez sur <b>Create repository</b>.</li>
+    <li>GitHub affiche l'adresse du dépôt, par exemple <code>https://github.com/votre-nom/aulora.git</code>. Gardez la page ouverte.</li>
+  </ol>
+
+  <h2>Envoyer le projet (première fois)</h2>
+  <p>Dans VS Code, ouvrez le dossier <code>Aulora</code> puis un terminal. Le terminal doit être dans <code>Aulora</code> (pas dans <code>application</code> : tapez <code>cd ..</code> si besoin).</p>
+  <div class="term"><div class="bar"><i></i><i></i><i></i>&nbsp; Terminal — Aulora</div><pre><span class="cmd">git config --global user.name "Votre Nom"</span>
+<span class="cmd">git config --global user.email "vous@exemple.com"</span>
+<span class="cmd">git init</span>
+<span class="cmd">git add .</span>
+<span class="cmd">git status</span>
+<span class="out">→ vérifiez que .env.local et node_modules n'apparaissent PAS</span>
+<span class="cmd">git commit -m "Première version d'Aulora"</span>
+<span class="cmd">git branch -M main</span>
+<span class="cmd">git remote add origin https://github.com/votre-nom/aulora.git</span>
+<span class="cmd">git push -u origin main</span>
+<span class="out">(une fenêtre « Connect to GitHub » s'ouvre : choisissez « Sign in with your browser »)</span>
+<span class="ok">Branch 'main' set up to track remote branch 'main' from 'origin'.</span></pre></div>
+  <p>Actualisez la page GitHub : vos fichiers apparaissent.</p>
+  <div class="box danger"><b class="t">Vérification de sécurité</b>Si <code>.env.local</code> apparaît dans <code>git status</code>, arrêtez-vous : vérifiez que le fichier <code>.gitignore</code> est bien présent à la racine d'<code>Aulora</code>. Ne publiez jamais de clé privée.</div>
+
+  <h2>Envoyer les mises à jour suivantes</h2>
+  <p>Après chaque modification :</p>
+  <div class="term"><div class="bar"><i></i><i></i><i></i>&nbsp; Terminal — Aulora</div><pre><span class="cmd">git add .</span>
+<span class="cmd">git commit -m "Décrivez ici la modification"</span>
+<span class="cmd">git push</span></pre></div>
+  <p>Vercel republiera le site automatiquement (chapitre 10). Vous pouvez aussi utiliser l'icône <b>Contrôle de code source</b> de VS Code (troisième icône à gauche) : écrivez un message, cliquez sur <b>Valider</b>, puis <b>Synchroniser</b>.</p>
+</section>
+
+<!-- ===================================================== CHAPITRE 10 -->
+<section class="chapter" id="ch10">
+  <span style="font-size:1px;color:#fff">@@CH10@@</span><div class="chapter-head"><span class="num">10</span><div><span class="label">CHAPITRE</span><h1>Mettre le site en ligne avec Vercel</h1></div></div>
+  <p class="lead">Vercel transforme votre dépôt GitHub en site accessible partout, avec une adresse du type <code>aulora-xxxx.vercel.app</code> et le HTTPS automatique.</p>
+
+  <h2>Importer le projet</h2>
+  <ol class="steps">
+    <li>Créez un compte sur <a href="https://vercel.com/signup">vercel.com/signup</a> en choisissant <b>Continue with GitHub</b> (le forfait gratuit <b>Hobby</b> suffit pour démarrer).</li>
+    <li>Sur le tableau de bord Vercel : <b>Add New…</b> &gt; <b>Project</b>.</li>
+    <li>Dans <b>Import Git Repository</b>, autorisez l'accès à GitHub si demandé, puis cliquez sur <b>Import</b> à côté du dépôt <code>aulora</code>.</li>
+    <li><b>Root Directory</b> : cliquez sur <b>Edit</b> et choisissez le dossier <b><code>application</code></b>. <i>Étape essentielle.</i> Le <b>Framework Preset</b> doit indiquer <b>Next.js</b>.</li>
+  </ol>
+
+  <h2>Ajouter les variables d'environnement</h2>
+  <ol class="steps" start="5" style="counter-reset: s 4">
+    <li>Ouvrez la section <b>Environment Variables</b>. Ajoutez les six variables de votre fichier <code>.env.local</code>, une par une (nom à gauche, valeur à droite). Astuce : vous pouvez coller tout le contenu du fichier dans le premier champ, Vercel sépare les lignes.</li>
+  </ol>
+  <div class="mock"><div class="top"><i></i><i></i><i></i> Vercel — Configure Project — Environment Variables</div><div class="body">
+    <div class="field"><span>Key</span><b>NEXT_PUBLIC_FIREBASE_API_KEY</b></div>
+    <div class="field"><span>Value</span><b>AIzaSy…</b></div>
+    <p style="margin:2mm 0 0;font-size:8.5pt;color:#56656f">… et de même pour AUTH_DOMAIN, PROJECT_ID, STORAGE_BUCKET, MESSAGING_SENDER_ID, APP_ID.</p>
+    <div style="text-align:right;margin-top:2mm"><span class="btnm k">Deploy</span></div>
+  </div></div>
+  <p class="note" style="font-size:8pt;color:#56656f;text-align:right">Illustration simplifiée.</p>
+
+  <h2>Déployer</h2>
+  <ol class="steps" start="6" style="counter-reset: s 5">
+    <li>Cliquez sur <b>Deploy</b>. Attendez 1 à 3 minutes : des confettis annoncent la réussite.</li>
+    <li>Cliquez sur l'aperçu ou sur <b>Continue to Dashboard</b> : l'adresse du site est indiquée sous <b>Domains</b> (ex. <code>aulora-ecole.vercel.app</code>).</li>
+  </ol>
+
+  <h2>Autoriser ce domaine dans Firebase</h2>
+  <p>Firebase n'accepte les connexions que depuis des adresses autorisées.</p>
+  <ol class="steps" start="8" style="counter-reset: s 7">
+    <li>Console Firebase : <b>Authentication &gt; Paramètres</b> (<i>Settings</i>) &gt; <b>Domaines autorisés</b>.</li>
+    <li><b>Ajouter un domaine</b> : saisissez <code>aulora-ecole.vercel.app</code> (sans <code>https://</code>), puis <b>Ajouter</b>. <code>localhost</code> y figure déjà pour vos tests.</li>
+    <li>Ouvrez votre site en ligne, connectez-vous et créez une session de test.</li>
+  </ol>
+  <div class="box warn"><b class="t">Variables modifiées ?</b>Après tout changement de variable dans Vercel (<b>Settings &gt; Environment Variables</b>), relancez un déploiement : <b>Deployments</b> &gt; menu <b>⋯</b> du dernier déploiement &gt; <b>Redeploy</b>.</div>
+  <div class="box tip"><b class="t">Mises à jour automatiques</b>Chaque <code>git push</code> sur la branche <code>main</code> publie automatiquement une nouvelle version.</div>
+</section>
+
+<!-- ===================================================== CHAPITRE 11 -->
+<section class="chapter" id="ch11">
+  <span style="font-size:1px;color:#fff">@@CH11@@</span><div class="chapter-head"><span class="num">11</span><div><span class="label">CHAPITRE</span><h1>Acheter et connecter un nom de domaine</h1></div></div>
+  <p class="lead">Facultatif : le site fonctionne déjà avec l'adresse Vercel. Un domaine comme <code>aulora.ma</code>, <code>aulora.app</code> ou <code>aulora.com</code> rend l'adresse plus simple à retenir.</p>
+  <div class="box warn"><b class="t">Disponibilité non vérifiée</b>Ces noms sont des exemples : leur disponibilité n'a pas été vérifiée. Cherchez-les chez un registraire avant de communiquer. Pour un usage commercial, vérifiez aussi la marque (OMPIC au Maroc, EUIPO, WIPO).</div>
+
+  <h2>Acheter le domaine</h2>
+  <ol class="steps">
+    <li><b>.com</b> ou <b>.app</b> : chez un registraire international (ou directement dans Vercel : <b>Domains</b> &gt; <b>Buy</b>, ce qui configure tout automatiquement). Note : les domaines <b>.app</b> exigent le HTTPS, que Vercel fournit.</li>
+    <li><b>.ma</b> : chez un registraire agréé par l'ANRT (liste sur <a href="https://www.registre.ma">www.registre.ma</a>). Des justificatifs peuvent être demandés.</li>
+    <li>Payez et notez où se trouve la <b>gestion DNS</b> de votre domaine chez ce registraire.</li>
+  </ol>
+
+  <h2>Connecter le domaine à Vercel</h2>
+  <ol class="steps" start="4" style="counter-reset: s 3">
+    <li>Dans Vercel, ouvrez le projet &gt; <b>Settings &gt; Domains</b>, saisissez <code>aulora.ma</code> (votre domaine) puis <b>Add</b>. Acceptez d'ajouter aussi <code>www.aulora.ma</code> si Vercel le propose.</li>
+    <li>Vercel affiche <b>« Invalid Configuration »</b> et le ou les <b>enregistrements DNS</b> à créer (type, nom, valeur).</li>
+    <li>Chez votre registraire, dans la zone DNS, créez <b>exactement</b> les enregistrements indiqués par Vercel : copiez le <b>type</b>, le <b>nom</b> (ou « hôte ») et la <b>valeur</b> tels quels. Supprimez les anciens enregistrements du même nom qui pointent ailleurs.</li>
+  </ol>
+  <table class="t">
+    <tr><th>Type</th><th>Nom / Hôte</th><th>Valeur</th><th>Usage</th></tr>
+    <tr><td>A</td><td><code>@</code> (domaine principal)</td><td><i>adresse IP affichée par Vercel</i></td><td>aulora.ma</td></tr>
+    <tr><td>CNAME</td><td><code>www</code></td><td><i>cible affichée par Vercel</i></td><td>www.aulora.ma</td></tr>
+  </table>
+  <p style="font-size:9pt;color:#56656f">Modèle de tableau : les valeurs réelles sont celles que Vercel vous donne pour votre projet. N'utilisez pas de valeurs trouvées ailleurs.</p>
+  <ol class="steps" start="7" style="counter-reset: s 6">
+    <li>Patientez : la propagation DNS prend de quelques minutes à 48 heures. Vercel affiche <b>Valid Configuration</b> quand c'est bon.</li>
+    <li><b>HTTPS</b> : Vercel crée le certificat automatiquement dès que le DNS est correct. Rien à faire.</li>
+    <li>Ajoutez <code>aulora.ma</code> et <code>www.aulora.ma</code> dans <b>Firebase &gt; Authentication &gt; Paramètres &gt; Domaines autorisés</b> (comme au chapitre 10).</li>
+  </ol>
+
+  <h2>Vérifier le site</h2>
+  <ul class="checklist">
+    <li><code>https://aulora.ma</code> s'ouvre avec le cadenas dans la barre d'adresse.</li>
+    <li>La connexion enseignant fonctionne (sinon : domaine non autorisé dans Firebase).</li>
+    <li>Un téléphone en 4G peut rejoindre une session avec le code.</li>
+    <li>Le partage de lien depuis l'assistant contient bien votre nouveau domaine.</li>
+  </ul>
+  <p>Guide officiel Vercel : <a href="https://vercel.com/docs/domains">vercel.com/docs/domains</a>.</p>
+</section>
+
+<!-- ===================================================== CHAPITRE 12 -->
+<section class="chapter" id="ch12">
+  <span style="font-size:1px;color:#fff">@@CH12@@</span><div class="chapter-head"><span class="num">12</span><div><span class="label">CHAPITRE</span><h1>Résoudre les problèmes</h1></div></div>
+  <p class="lead">Les messages d'Aulora disent ce qui s'est passé. Voici les situations les plus courantes et leur solution.</p>
+
+  <table class="t">
+    <thead><tr><th style="width:36%">Ce que vous voyez</th><th>Solution</th></tr></thead>
+    <tr><td>« Firebase n'est pas encore configuré »</td><td>Le fichier <code>application/.env.local</code> manque ou est mal nommé (attention à <code>.env.local.txt</code>). Corrigez-le (chapitre 4), puis arrêtez (<span class="kbd">Ctrl</span>+<span class="kbd">C</span>) et relancez <code>npm run dev</code>. En ligne : vérifiez les variables Vercel puis <b>Redeploy</b>.</td></tr>
+    <tr><td>« La clé Firebase est invalide »</td><td>Une valeur a été mal copiée (espace, guillemet, caractère manquant). Recopiez-la depuis <b>Paramètres du projet</b>.</td></tr>
+    <tr><td>« Cette méthode de connexion n'est pas activée » / « La connexion invité n'est pas activée »</td><td>Activez <b>Adresse e-mail/Mot de passe</b> et <b>Anonyme</b> dans Authentication (chapitre 3).</td></tr>
+    <tr><td>« Votre compte attend son activation »</td><td>Créez le document <code>teachers/&lt;UID&gt;</code> avec <code>active</code> = <b>true</b> (type boolean, pas texte) (chapitre 5).</td></tr>
+    <tr><td>« Action refusée : vous n'avez pas l'autorisation nécessaire »</td><td>Les règles du chapitre 3 ne sont pas publiées, ou ont été modifiées. Recollez <code>firebase/firestore.rules</code> et cliquez sur <b>Publier</b>.</td></tr>
+    <tr><td>« Configuration incomplète (index Firestore manquant ?) » — tableau de bord ou liste des sessions vide</td><td>Appuyez sur <span class="kbd">F12</span>, onglet <b>Console</b>, cliquez sur le lien de création d'index proposé par Firebase, puis <b>Créer l'index</b>. Attendez qu'il soit « Activé » (2 à 10 minutes). Ou : <code>firebase deploy --only firestore</code>.</td></tr>
+    <tr><td>Connexion impossible sur le site en ligne (erreur « unauthorized-domain » ou fenêtre bloquée)</td><td>Ajoutez le domaine du site dans <b>Authentication &gt; Paramètres &gt; Domaines autorisés</b>.</td></tr>
+    <tr><td>« Ce code ne correspond à aucune session »</td><td>Vérifiez les 6 chiffres. La session a peut-être été supprimée.</td></tr>
+    <tr><td>« Cette session est terminée » / « a expiré »</td><td>La session est close ou sa date est dépassée : créez une nouvelle session.</td></tr>
+    <tr><td>« Vous avez déjà répondu à cette question »</td><td>Normal : une seule réponse par question.</td></tr>
+    <tr><td>« Le temps est écoulé pour cette question »</td><td>La réponse est arrivée après la fin du minuteur ou après « Afficher la réponse ».</td></tr>
+    <tr><td>Un étudiant apparaît deux fois</td><td>Il a fermé l'onglet et rejoint à nouveau. Retirez l'ancien nom avec l'icône <b>Retirer</b> dans la liste des participants.</td></tr>
+    <tr><td>« Connexion perdue… »</td><td>Le réseau est coupé. Aulora renvoie automatiquement les changements au retour de la connexion ; ne fermez pas la page.</td></tr>
+    <tr><td><code>npm</code> ou <code>node</code> « n'est pas reconnu »</td><td>Fermez et rouvrez VS Code (ou redémarrez Windows) après l'installation de Node.js.</td></tr>
+    <tr><td>« l'exécution de scripts est désactivée sur ce système »</td><td>Dans PowerShell : <code>Set-ExecutionPolicy -Scope CurrentUser RemoteSigned</code>, répondez <b>O</b>.</td></tr>
+    <tr><td>« Port 3000 is in use »</td><td>Un autre terminal fait déjà tourner le site : fermez-le, ou utilisez l'adresse proposée (ex. <code>localhost:3001</code>).</td></tr>
+    <tr><td><code>npm install</code> échoue (ERR!, réseau)</td><td>Vérifiez la connexion, puis supprimez le dossier <code>node_modules</code> et relancez <code>npm install</code>.</td></tr>
+    <tr><td>Le déploiement Vercel échoue</td><td>Vérifiez que <b>Root Directory</b> = <code>application</code>. Ouvrez le journal du déploiement : la première ligne en rouge indique la cause.</td></tr>
+    <tr><td><code>git push</code> refusé (« rejected »)</td><td>Le dépôt GitHub a été créé avec un README. Tapez <code>git pull origin main --allow-unrelated-histories</code> puis <code>git push</code>.</td></tr>
+  </table>
+
+  <h2>Séance d'essai avant la première classe</h2>
+  <ol class="steps">
+    <li>Sur votre ordinateur, connectez-vous et créez un quiz de deux questions.</li>
+    <li>Sur votre téléphone (en 4G), rejoignez avec le code, répondez, puis rechargez la page : vous devez retrouver votre réponse.</li>
+    <li>Affichez la réponse, terminez, publiez : la note doit apparaître sur le téléphone.</li>
+    <li>Faites de même avec une séance de présentations à deux téléphones.</li>
+  </ol>
+  <p>Pour les développeurs : <code>npm run test:rules</code> (Java 11+ : <a href="https://adoptium.net/fr/">adoptium.net/fr</a>) vérifie les règles de sécurité dans l'émulateur Firebase.</p>
+
+  <h2>Aide supplémentaire</h2>
+  <ul>
+    <li>Documentation Firebase : <a href="https://firebase.google.com/docs?hl=fr">firebase.google.com/docs</a></li>
+    <li>Documentation Vercel : <a href="https://vercel.com/docs">vercel.com/docs</a></li>
+    <li>Le fichier <code>README.md</code> et <code>documentation/Testing-Report.md</code> du projet.</li>
+  </ul>
+</section>
+
+</body>
+</html>

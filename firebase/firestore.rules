@@ -1,0 +1,250 @@
+rules_version = '2';
+
+// =============================================================================
+// Aulora — règles de sécurité Cloud Firestore
+// -----------------------------------------------------------------------------
+// Principes :
+//  • Un enseignant = compte e-mail/mot de passe ACTIVÉ (document teachers/{uid}
+//    avec active == true, créé dans la console Firebase — jamais par l'appli).
+//  • Un étudiant = identité invité (connexion anonyme) inscrite comme participant.
+//  • Les bonnes réponses ne quittent jamais la sous-collection « questions »,
+//    lisible uniquement par l'enseignant propriétaire.
+//  • Les étudiants ne peuvent écrire que : leur fiche de participant (une fois),
+//    leurs réponses (une seule fois par question, pendant le temps imparti) et
+//    leurs évaluations de camarades (une seule fois, jamais sur eux-mêmes).
+//  • Toutes les notes (évaluations enseignant, résultats) sont réservées à
+//    l'enseignant propriétaire de la session.
+// =============================================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ------------------------------------------------------------- Utilitaires
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isAnonymous() {
+      return request.auth.token.firebase.sign_in_provider == 'anonymous';
+    }
+
+    function teacherDoc() {
+      return /databases/$(database)/documents/teachers/$(request.auth.uid);
+    }
+
+    function isTeacher() {
+      return signedIn() && !isAnonymous()
+        && exists(teacherDoc())
+        && get(teacherDoc()).data.active == true;
+    }
+
+    function sessionPath(sid) {
+      return /databases/$(database)/documents/sessions/$(sid);
+    }
+
+    function sessionData(sid) {
+      return get(sessionPath(sid)).data;
+    }
+
+    function ownsSession(sid) {
+      return isTeacher() && sessionData(sid).teacherId == request.auth.uid;
+    }
+
+    function isParticipant(sid) {
+      return signedIn()
+        && exists(/databases/$(database)/documents/sessions/$(sid)/participants/$(request.auth.uid));
+    }
+
+    function onlyChanges(keys) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys);
+    }
+
+    function validText(v, min, max) {
+      return v is string && v.size() >= min && v.size() <= max;
+    }
+
+    function validGrading(g) {
+      return g is map
+        && g.method in ['teacher', 'students', 'combined']
+        && g.teacherWeight is int && g.studentWeight is int
+        && g.teacherWeight >= 0 && g.studentWeight >= 0
+        && g.teacherWeight + g.studentWeight == 100
+        && g.scaleMax in [10, 20, 100]
+        && g.criteriaIds is list && g.criteriaIds.size() <= 8
+        && g.criteria is list && g.criteria.size() == g.criteriaIds.size()
+        && g.criteriaTotal is number && g.criteriaTotal >= 0 && g.criteriaTotal <= 800;
+    }
+
+    // ------------------------------------------------------------- Enseignants
+    match /teachers/{uid} {
+      allow get: if signedIn() && request.auth.uid == uid;
+      allow list: if false;
+      // Création / activation / suppression : uniquement depuis la console Firebase.
+      allow create, delete: if false;
+      allow update: if signedIn() && request.auth.uid == uid
+        && onlyChanges(['displayName', 'school', 'lastSeenAt'])
+        && (!('displayName' in request.resource.data) || validText(request.resource.data.displayName, 1, 60))
+        && (!('school' in request.resource.data) || validText(request.resource.data.school, 0, 80))
+        && (!('lastSeenAt' in request.resource.data.diff(resource.data).affectedKeys())
+            || request.resource.data.lastSeenAt == request.time);
+    }
+
+    // --------------------------------------------------------- Codes de session
+    match /sessionCodes/{code} {
+      // Un étudiant peut vérifier UN code précis, jamais lister tous les codes.
+      allow get: if signedIn();
+      allow list: if false;
+      // « create » sur un code existant devient une mise à jour → refusée : codes uniques.
+      allow create: if isTeacher()
+        && code.matches('^[1-9][0-9]{5}$')
+        && request.resource.data.keys().hasOnly(['sessionId', 'teacherId', 'createdAt'])
+        && request.resource.data.teacherId == request.auth.uid
+        && request.resource.data.createdAt == request.time
+        && getAfter(sessionPath(request.resource.data.sessionId)).data.teacherId == request.auth.uid
+        && getAfter(sessionPath(request.resource.data.sessionId)).data.code == code;
+      allow update: if false;
+      allow delete: if isTeacher() && resource.data.teacherId == request.auth.uid;
+    }
+
+    // ----------------------------------------------------------------- Sessions
+    match /sessions/{sid} {
+      // La session ne contient aucune bonne réponse (sauf celle que l'enseignant affiche).
+      allow get: if signedIn();
+      allow list: if isTeacher() && resource.data.teacherId == request.auth.uid;
+
+      allow create: if isTeacher()
+        && request.resource.data.teacherId == request.auth.uid
+        && request.resource.data.type in ['quiz', 'presentation']
+        && request.resource.data.status == 'lobby'
+        && request.resource.data.resultsPublished == false
+        && validText(request.resource.data.title, 1, 80)
+        && request.resource.data.code is string
+        && request.resource.data.code.matches('^[1-9][0-9]{5}$')
+        && getAfter(/databases/$(database)/documents/sessionCodes/$(request.resource.data.code)).data.sessionId == sid
+        && validGrading(request.resource.data.grading);
+
+      allow update: if isTeacher()
+        && resource.data.teacherId == request.auth.uid
+        && request.resource.data.teacherId == resource.data.teacherId
+        && request.resource.data.code == resource.data.code
+        && request.resource.data.type == resource.data.type
+        && request.resource.data.status in ['lobby', 'live', 'paused', 'ended']
+        && validText(request.resource.data.title, 1, 80)
+        && validGrading(request.resource.data.grading);
+
+      allow delete: if isTeacher() && resource.data.teacherId == request.auth.uid;
+
+      // ------------------------------------- Questions et bonnes réponses
+      match /questions/{qid} {
+        allow read, write: if ownsSession(sid);
+      }
+
+      // ------------------------------------- Participants (étudiants)
+      match /participants/{uid} {
+        allow get: if signedIn() && (request.auth.uid == uid || ownsSession(sid));
+        allow list: if ownsSession(sid);
+
+        allow create: if signedIn()
+          && request.auth.uid == uid
+          && sessionData(sid).status in ['lobby', 'live', 'paused']
+          && request.resource.data.keys().hasOnly(['firstName', 'lastName', 'displayName', 'teacherId', 'sessionId', 'joinedAt', 'ready', 'completed', 'lastSeenAt'])
+          && validText(request.resource.data.firstName, 1, 40)
+          && validText(request.resource.data.lastName, 1, 40)
+          && request.resource.data.displayName == request.resource.data.firstName + ' ' + request.resource.data.lastName
+          && request.resource.data.teacherId == sessionData(sid).teacherId
+          && request.resource.data.sessionId == sid
+          && request.resource.data.joinedAt == request.time
+          && request.resource.data.lastSeenAt == request.time
+          && request.resource.data.ready == false
+          && request.resource.data.completed == false;
+
+        // L'étudiant ne peut changer que « prêt », « terminé » et sa présence.
+        allow update: if signedIn()
+          && request.auth.uid == uid
+          && onlyChanges(['ready', 'completed', 'lastSeenAt'])
+          && request.resource.data.ready is bool
+          && request.resource.data.completed is bool
+          && (!('lastSeenAt' in request.resource.data.diff(resource.data).affectedKeys())
+              || request.resource.data.lastSeenAt == request.time);
+
+        allow delete: if ownsSession(sid);
+      }
+
+      // ------------------------------------- Réponses au quiz
+      match /responses/{rid} {
+        allow get: if signedIn()
+          && (resource == null || resource.data.participantId == request.auth.uid || ownsSession(sid));
+        allow list: if ownsSession(sid)
+          || (signedIn() && resource.data.participantId == request.auth.uid);
+
+        // Une seule réponse par (étudiant, question) : l'identifiant du document l'impose,
+        // et « update » est interdit. La réponse doit arriver avant la fin du minuteur.
+        allow create: if signedIn()
+          && isParticipant(sid)
+          && rid == request.auth.uid + '_' + request.resource.data.questionId
+          && request.resource.data.keys().hasOnly(['participantId', 'questionId', 'choiceIndex', 'answeredAt'])
+          && request.resource.data.participantId == request.auth.uid
+          && request.resource.data.answeredAt == request.time
+          && sessionData(sid).status == 'live'
+          && sessionData(sid).quiz.phase == 'question'
+          && sessionData(sid).quiz.current.id == request.resource.data.questionId
+          && request.resource.data.choiceIndex is int
+          && request.resource.data.choiceIndex >= 0
+          && request.resource.data.choiceIndex < sessionData(sid).quiz.current.choices.size()
+          && sessionData(sid).quiz.timer.status == 'running'
+          && request.time <= sessionData(sid).quiz.timer.startedAt
+               + duration.value(sessionData(sid).quiz.timer.remainingAtStartMs + 2000, 'ms');
+
+        allow update: if false;
+        allow delete: if ownsSession(sid);
+      }
+
+      // ------------------------------------- Évaluations par les camarades
+      match /peerEvaluations/{eid} {
+        allow get: if signedIn()
+          && (resource == null || resource.data.evaluatorId == request.auth.uid || ownsSession(sid));
+        allow list: if ownsSession(sid)
+          || (signedIn() && resource.data.evaluatorId == request.auth.uid);
+
+        allow create: if signedIn()
+          && isParticipant(sid)
+          && eid == request.auth.uid + '_' + request.resource.data.presenterId
+          && request.resource.data.keys().hasOnly(['evaluatorId', 'presenterId', 'scores', 'total', 'createdAt'])
+          && request.resource.data.evaluatorId == request.auth.uid
+          && request.resource.data.presenterId != request.auth.uid
+          && sessionData(sid).grading.method in ['students', 'combined']
+          && sessionData(sid).status in ['live', 'paused']
+          && (request.resource.data.presenterId == sessionData(sid).presentation.currentId
+              || request.resource.data.presenterId in sessionData(sid).presentation.doneIds)
+          && request.resource.data.scores is map
+          && request.resource.data.scores.keys().hasOnly(sessionData(sid).grading.criteriaIds)
+          && request.resource.data.scores.size() == sessionData(sid).grading.criteriaIds.size()
+          && request.resource.data.total is number
+          && request.resource.data.total >= 0
+          && request.resource.data.total <= sessionData(sid).grading.criteriaTotal
+          && request.resource.data.createdAt == request.time;
+
+        allow update: if false;
+        allow delete: if ownsSession(sid);
+      }
+
+      // ------------------------------------- Notes de l'enseignant
+      match /teacherEvaluations/{pid} {
+        allow read, write: if ownsSession(sid);
+      }
+
+      // ------------------------------------- Résultats validés
+      match /results/{pid} {
+        allow get: if ownsSession(sid)
+          || (signedIn() && request.auth.uid == pid && sessionData(sid).resultsPublished == true);
+        allow list: if ownsSession(sid);
+        allow write: if ownsSession(sid);
+      }
+    }
+
+    // Tableau de bord : un enseignant compte / liste SES participants, toutes sessions confondues.
+    match /{path=**}/participants/{pid} {
+      allow list: if isTeacher() && resource.data.teacherId == request.auth.uid;
+    }
+  }
+}

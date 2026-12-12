@@ -1,0 +1,220 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ---------------------------------------------------------------------------
+   Aulora — système visuel
+   Palette de base : Noir #000000 · Bleu nuit #223D4D · Orange #FF7F2D
+                     Gris clair #EBECF0 · Bleu ciel #55C5F0
+   L'orange est réservé aux actions principales (texte noir dessus : contraste 8:1).
+   Le bleu ciel signale ce qui est « en direct ».
+--------------------------------------------------------------------------- */
+
+:root {
+  --black: #000000;
+  --night: #223d4d;
+  --orange: #ff7f2d;
+  --grey: #ebecf0;
+  --sky: #55c5f0;
+
+  --bg: #ebecf0;
+  --surface: #ffffff;
+  --surface-2: #f5f6f8;
+  --surface-3: #e2e5ea;
+  --ink: #000000;
+  --ink-2: #223d4d;
+  --muted: #56656f;
+  --line: #d6dae1;
+  --line-strong: #b8c0ca;
+  --accent: #ff7f2d;
+  --accent-ink: #000000;
+  --accent-soft: #ffe7d6;
+  --live: #55c5f0;
+  --live-ink: #0b5a78;
+  --live-soft: #dff3fc;
+  --success: #17835a;
+  --success-soft: #dcf3e8;
+  --danger: #c62f2f;
+  --danger-soft: #fbe3e3;
+  --warning: #9a5b00;
+  --warning-soft: #fff0d4;
+  --shadow-color: 34 61 77;
+  --ring-track: #dfe3e8;
+  color-scheme: light;
+}
+
+.dark {
+  --bg: #000000;
+  --surface: #0d1a21;
+  --surface-2: #132630;
+  --surface-3: #1b3341;
+  --ink: #ebecf0;
+  --ink-2: #c4d0d7;
+  --muted: #8ea0ab;
+  --line: #223d4d;
+  --line-strong: #345a70;
+  --accent-soft: #3a2211;
+  --live-ink: #8fdcf7;
+  --live-soft: #0c2e3d;
+  --success: #4cc99a;
+  --success-soft: #0f2c22;
+  --danger: #ff7a7a;
+  --danger-soft: #3a1414;
+  --warning: #ffc46b;
+  --warning-soft: #33240b;
+  --shadow-color: 0 0 0;
+  --ring-track: #1b3341;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --color-live: var(--live);
+  --color-live-ink: var(--live-ink);
+  --color-live-soft: var(--live-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-night: var(--night);
+  --color-orange: var(--orange);
+  --color-sky: var(--sky);
+  --color-grey: var(--grey);
+
+  --font-display: "Bricolage Grotesque Variable", "Atkinson Hyperlegible Next", system-ui, sans-serif;
+  --font-sans: "Atkinson Hyperlegible Next", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --radius-control: 12px;
+  --radius-panel: 20px;
+  --radius-stage: 28px;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+.font-display {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+  letter-spacing: -0.015em;
+  line-height: 1.12;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--black);
+}
+
+:focus-visible {
+  outline: 3px solid var(--sky);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+}
+
+.shadow-lift {
+  box-shadow:
+    0 1px 2px rgb(var(--shadow-color) / 0.06),
+    0 12px 32px -12px rgb(var(--shadow-color) / 0.22);
+}
+
+.shadow-float {
+  box-shadow:
+    0 2px 6px rgb(var(--shadow-color) / 0.08),
+    0 28px 60px -20px rgb(var(--shadow-color) / 0.35);
+}
+
+/* Trame discrète des gradins, reprise du logo */
+.tiers {
+  background-image: repeating-radial-gradient(
+    circle at 50% -40%,
+    transparent 0 46px,
+    color-mix(in srgb, var(--line) 70%, transparent) 46px 47px
+  );
+}
+
+.skeleton {
+  background: linear-gradient(90deg, var(--surface-2) 0%, var(--surface-3) 50%, var(--surface-2) 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+  border-radius: 10px;
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes live-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.live-dot {
+  animation: live-pulse 1.6s ease-in-out infinite;
+}
+
+input[type="number"]::-webkit-inner-spin-button {
+  opacity: 0.6;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+}
